@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# Деплой образа в окружение: ./deploy staging|production <тег>
+set -euo pipefail
+ENV_NAME="${1:?окружение: staging или production}"
+TAG="${2:?тег образа}"
+case "$ENV_NAME" in
+  staging)    NAME=aef-staging; PORT=8081 ;;
+  production) NAME=aef-prod;    PORT=8082 ;;
+  *) echo "неизвестное окружение $ENV_NAME"; exit 2 ;;
+esac
+echo "Деплой aef-ci-demo:$TAG в $ENV_NAME ($NAME, порт $PORT)"
+docker rm -f "$NAME" >/dev/null 2>&1 || true
+docker run -d --name "$NAME" --network aef-ci --restart unless-stopped \
+  -e APP_ENV="$ENV_NAME" -p "$PORT:8000" "aef-ci-demo:$TAG"
+for i in $(seq 1 30); do
+  state=$(docker inspect -f '{{.State.Health.Status}}' "$NAME")
+  [ "$state" = healthy ] && { echo "$NAME: healthy"; exit 0; }
+  sleep 2
+done
+echo "$NAME не стал healthy"; docker logs "$NAME"; exit 1

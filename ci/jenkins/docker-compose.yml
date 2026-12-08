@@ -1,0 +1,31 @@
+# Локальный стенд: Jenkins (http://localhost:8090) и Mailpit (http://localhost:8025).
+# Запуск: docker compose -f ci/jenkins/docker-compose.yml up -d --build
+services:
+  jenkins:
+    build: .
+    image: aef-jenkins:lts
+    container_name: aef-jenkins
+    user: root            # доступ к /var/run/docker.sock хоста; только для учебного стенда
+    restart: on-failure
+    ports:
+      - "8090:8080"
+      - "50000:50000"
+    volumes:
+      - jenkins-home:/var/jenkins_home
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks: [aef-ci]
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: aef-mailpit
+    restart: unless-stopped
+    ports:
+      - "8025:8025"       # веб-интерфейс; SMTP 1025 доступен только в сети aef-ci
+    networks: [aef-ci]
+
+volumes:
+  jenkins-home:
+
+networks:
+  aef-ci:
+    name: aef-ci

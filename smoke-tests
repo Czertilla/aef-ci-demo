@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Дымовые тесты развёрнутого сервиса: ./smoke-tests <хост> <окружение>
+set -euo pipefail
+HOST="${1:?хост, например aef-staging}"
+ENV_NAME="${2:?окружение}"
+BASE="http://$HOST:8000"
+echo "Дымовые тесты $BASE"
+health=$(curl -fsS "$BASE/health")
+echo "health: $health"
+echo "$health" | grep -q "\"env\":\"$ENV_NAME\"" || { echo "не то окружение"; exit 1; }
+count=$(curl -fsS "$BASE/api/registry" | grep -o '"key"' | wc -l)
+echo "полей в реестре: $count"
+[ "$count" -eq 17 ] || { echo "ожидалось 17 полей"; exit 1; }
+code=$(curl -s -o /dev/null -w '%{http_code}' "$BASE/api/registry/passport.photo")
+[ "$code" = 404 ] || { echo "ожидался 404, получен $code"; exit 1; }
+echo "Дымовые тесты пройдены"
