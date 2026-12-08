@@ -18,7 +18,7 @@ FIELDS = [
     ("passport.issued_authority", "Кем выдан паспорт", "private", "private", "private", True),
     ("passport.issued_date", "Дата выдачи паспорта", "private", "private", "private", True),
     ("passport.expire_date", "Срок действия паспорта", "private", "private", "private", True),
-    ("passport.birthplace", "Место рождения", "private", "private", "context", True),
+    ("passport.birthplace", "Место рождения", "private", "private", "private", True),
     ("name_variant.fullname", "Вариант ФИО из паспорта", "private", "private", "private", False),
 ]
 
