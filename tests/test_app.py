@@ -12,8 +12,8 @@ def test_health():
     assert r.json()["status"] == "ok"
 
 
-def test_registry_has_17_fields():
-    assert len(client.get("/api/registry").json()) == 17
+def test_registry_has_18_fields():
+    assert len(client.get("/api/registry").json()) == 18
 
 
 def test_passport_fields_are_encrypted_and_private():
